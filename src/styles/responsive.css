@@ -220,8 +220,22 @@ html, body, #root {
    ============================================================ */
 @media (max-width: 1024px) {
   .host-header {
-    padding: 16px 32px;
+    padding: 16px 24px;
   }
+
+  /* Brand + nav + account cluster all had flex-shrink: 0, so between
+     820px and 1024px they could not give way and the avatar button was
+     cut off the right edge. The nav is the part that can scroll. */
+  .host-header-nav {
+    gap: 18px;
+    min-width: 0;
+    flex-shrink: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .host-header-nav::-webkit-scrollbar { display: none; }
+  .host-header-right { gap: 10px; }
+  .host-new-listing-label { display: none; }
 
   .dashboard-greeting {
     padding: 28px 32px 0;
@@ -480,4 +494,91 @@ html, body, #root {
   .new-listing-page-inner {
     padding: 28px 16px 60px;
   }
+}
+
+/* ============================================================
+   Pages added after this file was first written -- Listings,
+   Earnings, Inbox, Reviews and the auth screens -- had no mobile
+   rules at all. Their styles live in host.css; these are the
+   overrides, and they work only because this file now loads last.
+   ============================================================ */
+
+/* --- Earnings ------------------------------------------------
+   .earnings-chart is `grid-auto-flow: column` with `1fr` columns,
+   so twelve months collapsed to ~14px-wide bars on a phone. It
+   scrolls sideways instead, with bars kept legible. */
+@media (max-width: 768px) {
+  .earnings-chart {
+    grid-auto-columns: minmax(38px, 1fr);
+    gap: 8px;
+    height: 190px;
+    padding: 16px 14px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .earnings-bar-label { font-size: 10px; }
+  .earnings-bar-value { font-size: 10px; }
+  .earnings-panel { margin-top: 28px; }
+  .earnings-listing-row { flex-wrap: wrap; row-gap: 6px; padding: 12px 14px; }
+  .earnings-listing-amount { font-size: 18px; }
+}
+@media (max-width: 480px) {
+  .ledger-row { grid-template-columns: 1fr; row-gap: 4px; }
+}
+
+/* --- Listings ----------------------------------------------- */
+@media (max-width: 560px) {
+  .listing-row { grid-template-columns: 76px 1fr; gap: 12px; padding: 12px; }
+  .listing-thumb { min-height: 76px; }
+  .listing-actions { justify-content: flex-start; width: 100%; }
+  .listing-btn { min-height: 40px; }
+  .listing-facts { gap: 8px 14px; }
+  .listing-side { align-items: stretch; }
+}
+
+/* --- Inbox --------------------------------------------------
+   The list sits above the reader once .inbox-layout is one column,
+   so a 620px-tall list pushed the message itself off-screen. */
+@media (max-width: 900px) {
+  .inbox-list { max-height: 320px; }
+}
+@media (max-width: 560px) {
+  .inbox-reader-head { flex-wrap: wrap; row-gap: 6px; align-items: flex-start; }
+  .inbox-reader-body { font-size: 14px; }
+  .request-actions .btn-primary,
+  .request-actions .btn-secondary { flex: 1; min-height: 42px; }
+}
+
+/* --- Reviews ------------------------------------------------ */
+@media (max-width: 560px) {
+  .host-review-head { flex-wrap: wrap; row-gap: 6px; }
+  .host-review-form { justify-items: stretch; }
+  .host-review-form .btn-primary { min-height: 42px; }
+}
+
+/* --- Page heads and tabs ------------------------------------ */
+@media (max-width: 560px) {
+  .host-page-head { align-items: flex-start; gap: 12px; }
+  .host-tabs { gap: 6px; margin: 20px 0 18px; }
+  .host-tab { min-height: 40px; display: inline-flex; align-items: center; }
+}
+
+/* --- Auth --------------------------------------------------- */
+@media (max-width: 480px) {
+  .host-auth-page { place-items: start center; padding: 24px 14px 40px; }
+  .host-auth-card { padding: 26px 20px 24px; border-radius: 18px; }
+  .host-auth-title { font-size: 27px; }
+}
+
+/* --- Touch affordances -------------------------------------- */
+@media (hover: none) {
+  .btn-primary,
+  .btn-secondary { min-height: 46px; }
+}
+
+/* iOS zooms the page when a font-size below 16px receives focus. */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea { font-size: 16px; }
 }
