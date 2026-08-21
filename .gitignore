@@ -8,3 +8,5 @@ dist
 .env
 .env.*
 !.env.example
+# Public build-time URLs, deliberately committed — see the file header.
+!.env.production
