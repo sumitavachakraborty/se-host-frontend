@@ -1,0 +1,80 @@
+# Manual deploy of the host app to Cloudflare Pages.
+#
+# Run it from Actions -> "Deploy host app to Cloudflare Pages" -> Run workflow.
+# Nothing here contains a credential: everything comes from repository
+# secrets and variables.
+#
+# Required secrets (Settings -> Secrets and variables -> Actions -> Secrets):
+#   CLOUDFLARE_API_TOKEN    token with the "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_ACCOUNT_ID   your Cloudflare account id
+#
+# Required variables (same screen -> Variables):
+#   VITE_API_URL            https://<api-host>/api/v1
+#   VITE_TRAVELLER_APP_URL  URL of the deployed traveller app
+#
+# Vite inlines these at BUILD time, so they have to be present here rather
+# than configured on Cloudflare afterwards.
+name: Deploy host app to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Pages branch to publish to (production is "main")
+        type: string
+        default: main
+
+concurrency:
+  group: deploy-stay-eat-host-ui
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fail if a secret looks committed
+        run: |
+          if grep -rInE 'npg_[A-Za-z0-9]{8}|cfat_[A-Za-z0-9]{20}|neondb_owner|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY' \
+               --exclude-dir=.git --exclude-dir=.github --exclude-dir=node_modules . ; then
+            echo "::error::a credential-shaped string is committed - rotate it and remove it from history"
+            exit 1
+          fi
+          echo "no committed credentials found"
+
+      - name: Check the API URL is configured
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: |
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::set the VITE_API_URL repository variable to your deployed API, e.g. https://stay-eat-api.onrender.com/api/v1"
+            exit 1
+          fi
+          echo "building against $VITE_API_URL"
+
+      - name: Build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_TRAVELLER_APP_URL: ${{ vars.VITE_TRAVELLER_APP_URL }}
+        run: npm run build
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy dist
+            --project-name=stay-eat-host-ui
+            --branch=${{ inputs.branch }}

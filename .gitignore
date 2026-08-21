@@ -3,3 +3,8 @@ dist
 .env
 .DS_Store
 *.local
+
+# Keep the template, ignore real env files
+.env
+.env.*
+!.env.example

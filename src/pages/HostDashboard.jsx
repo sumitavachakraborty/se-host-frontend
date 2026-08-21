@@ -13,42 +13,49 @@ import {
   getHostListings,
   getHostQualityChecks,
 } from '../lib/api.js';
-import {
-  FALLBACK_ANALYTICS,
-  FALLBACK_REWARDS,
-  FALLBACK_QUALITY_CHECKS,
-  PROPERTIES,
-} from '../lib/fallbackData.js';
+import Banner from '../components/Banner.jsx';
+import { useAuth } from '../lib/AuthContext.jsx';
+import RequireHost from '../components/RequireHost.jsx';
 
-export default function HostDashboard() {
+function HostDashboardInner() {
+  const { user } = useAuth();
   const [analytics, setAnalytics] = useState(null);
   const [listings, setListings] = useState([]);
   const [checks, setChecks] = useState([]);
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
-    getHostAnalytics().then(setAnalytics).catch(() => {
-      setAnalytics({ ...FALLBACK_ANALYTICS, rewards: FALLBACK_REWARDS, rewardsPoints: 2148, rewardsDelta: '+328 vs last season' });
-    });
-    getHostListings().then(setListings).catch(() => setListings(PROPERTIES.slice(0, 4)));
-    getHostQualityChecks().then(setChecks).catch(() => setChecks(FALLBACK_QUALITY_CHECKS));
+    getHostAnalytics().then(setAnalytics).catch((err) => setLoadError(err));
+    getHostListings().then(setListings).catch(() => setListings([]));
+    getHostQualityChecks().then(setChecks).catch(() => setChecks([]));
   }, []);
 
-  const stats = analytics || FALLBACK_ANALYTICS;
-  const rewards = analytics?.rewards || FALLBACK_REWARDS;
-  const rewardsPoints = analytics?.rewardsPoints || 2148;
-  const rewardsDelta = analytics?.rewardsDelta || '+328 vs last season';
+  const stats = analytics || {};
+  const rewards = analytics?.rewards || [];
+  const rewardsPoints = analytics?.rewardsPoints ?? 0;
+  const rewardsDelta = analytics?.rewardsDelta || '';
 
-  const displayListings = listings.length > 0 ? listings : PROPERTIES.slice(0, 4);
-  const displayChecks = checks.length > 0 ? checks : FALLBACK_QUALITY_CHECKS;
+  const displayListings = listings;
+  const displayChecks = checks;
 
   return (
     <div className="app fade-in" style={{ minHeight: '100vh' }}>
+      {loadError && (
+        <Banner tone="error" title="We can't reach the stay and eat API">
+          {loadError.message}
+        </Banner>
+      )}
+
       {/* Hero greeting */}
       <div className="dashboard-greeting">
-        <div className="mono" style={{ marginBottom: 12 }}>Tuesday, March 22 · Boulder, CO</div>
+        <div className="mono" style={{ marginBottom: 12 }}>
+          {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+        </div>
         <h1 className="display dashboard-greeting-h1" style={{ margin: 0, letterSpacing: '-0.03em' }}>
-          Good morning, Mara.<br />
-          <em style={{ fontStyle: 'normal', color: 'var(--c-slate)' }}>3 stays starting tomorrow.</em>
+          Good morning, {(user?.name || 'there').split(' ')[0]}.<br />
+          <em style={{ fontStyle: 'normal', color: 'var(--c-slate)' }}>
+            {displayChecks.length} {displayChecks.length === 1 ? 'stay needs' : 'stays need'} a Quality Check.
+          </em>
         </h1>
       </div>
 
@@ -99,7 +106,7 @@ export default function HostDashboard() {
               <h2 className="display" style={{ fontSize: 32, margin: 0, letterSpacing: '-0.02em' }}>
                 Your listings
               </h2>
-              <button className="btn-secondary">Manage all {displayListings.length}</button>
+              <Link to="/listings" className="btn-secondary">Manage all {displayListings.length}</Link>
             </div>
             <div className="dashboard-listings-grid">
               {displayListings.slice(0, 4).map((p) => (
@@ -161,5 +168,13 @@ export default function HostDashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function HostDashboard() {
+  return (
+    <RequireHost>
+      <HostDashboardInner />
+    </RequireHost>
   );
 }

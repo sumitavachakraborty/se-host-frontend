@@ -2,11 +2,12 @@
 // Multi-field: name, location, description, property type chips, price, bedrooms/beds/baths counters, photo URLs.
 // On submit: POST /host/listings. On success: navigate to /.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
-import { createListing } from '../lib/api.js';
-import { CATEGORIES } from '../lib/fallbackData.js';
+import Banner from '../components/Banner.jsx';
+import RequireHost from '../components/RequireHost.jsx';
+import { createListing, getCategories, ApiError } from '../lib/api.js';
 
 function Counter({ label, value, onChange }) {
   return (
@@ -37,8 +38,9 @@ function Counter({ label, value, onChange }) {
   );
 }
 
-export default function NewListing() {
+function NewListingInner() {
   const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     name: '',
     place: '',
@@ -52,6 +54,10 @@ export default function NewListing() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    getCategories().then(setCategories).catch(() => setCategories([]));
+  }, []);
 
   function setField(key, val) {
     setForm((f) => ({ ...f, [key]: val }));
@@ -94,17 +100,18 @@ export default function NewListing() {
         description: form.description.trim(),
         category: form.category || null,
         price: Number(form.price),
+        base_price: Number(form.price),
         bedrooms: form.bedrooms,
         beds: form.beds,
         baths: form.baths,
+        max_guests: Math.max(1, form.beds * 2),
         photos: form.photos.map((p) => p.trim()).filter(Boolean),
       };
       await createListing(payload);
-      navigate('/');
+      navigate('/listings');
     } catch (err) {
-      // If API is down (no backend), still navigate home in demo mode
-      if (err.message && (err.message.includes('fetch') || err.message.includes('Failed'))) {
-        navigate('/');
+      if (err instanceof ApiError && err.code === 'network') {
+        setError("We can't reach the stay and eat API — your listing wasn't saved. Check the connection and try again.");
       } else {
         setError(err.message || 'Failed to publish listing. Please try again.');
       }
@@ -136,17 +143,9 @@ export default function NewListing() {
         </p>
 
         {error && (
-          <div style={{
-            background: '#fff7f4',
-            border: '1px solid var(--c-soft-coral)',
-            borderRadius: 16,
-            padding: '12px 16px',
-            fontSize: 14,
-            color: '#a8462f',
-            marginBottom: 24,
-          }}>
+          <Banner tone="error" title="Couldn't publish that" onDismiss={() => setError('')}>
             {error}
-          </div>
+          </Banner>
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 28 }}>
@@ -192,7 +191,7 @@ export default function NewListing() {
           <div className="form-field">
             <label>Property type</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -313,5 +312,13 @@ export default function NewListing() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function NewListing() {
+  return (
+    <RequireHost>
+      <NewListingInner />
+    </RequireHost>
   );
 }

@@ -7,28 +7,27 @@ import { Link, useParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import ChecklistItem from '../components/ChecklistItem.jsx';
 import { getQualityCheck } from '../lib/api.js';
-import { FALLBACK_ROOMS, FALLBACK_QUALITY_CHECKS } from '../lib/fallbackData.js';
 
 export default function QualityCheck() {
   const { id } = useParams();
   const [check, setCheck] = useState(null);
-  const [rooms, setRooms] = useState(FALLBACK_ROOMS);
+  const [rooms, setRooms] = useState([]);
 
   useEffect(() => {
-    if (id) {
-      getQualityCheck(id).then(setCheck).catch(() => {
-        setCheck(FALLBACK_QUALITY_CHECKS[0]);
-      });
-    } else {
-      setCheck(FALLBACK_QUALITY_CHECKS[0]);
-    }
+    if (!id) return;
+    getQualityCheck(id)
+      .then((qc) => {
+        setCheck(qc);
+        setRooms(qc.rooms || []);
+      })
+      .catch(() => setCheck(null));
   }, [id]);
 
   const total = rooms.reduce((a, r) => a + Math.min(r.count, r.required), 0);
-  const need = rooms.reduce((a, r) => a + r.required, 0);
+  const need = rooms.reduce((a, r) => a + r.required, 0) || 1;
   const pct = Math.round((total / need) * 100);
 
-  const qc = check || FALLBACK_QUALITY_CHECKS[0];
+  const qc = check || {};
 
   return (
     <div className="app fade-in" style={{ minHeight: '100vh' }}>
