@@ -18,11 +18,6 @@ name: Deploy host app to Cloudflare Pages
 
 on:
   workflow_dispatch:
-    inputs:
-      branch:
-        description: Pages branch to publish to (production is "main")
-        type: string
-        default: main
 
 concurrency:
   group: deploy-stay-eat-host-ui
@@ -69,12 +64,12 @@ jobs:
           VITE_TRAVELLER_APP_URL: ${{ vars.VITE_TRAVELLER_APP_URL }}
         run: npm run build
 
-      - name: Publish to Cloudflare Pages
+      - name: Publish to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            pages deploy dist
-            --project-name=stay-eat-host-ui
-            --branch=${{ inputs.branch }}
+          # `deploy` (not `pages deploy`): wrangler.toml declares the assets
+          # directory and SPA fallback, which is also what the dashboard's own
+          # build runs. One command, same result either way.
+          command: deploy

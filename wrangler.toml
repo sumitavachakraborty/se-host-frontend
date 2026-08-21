@@ -1,0 +1,16 @@
+# Cloudflare Workers static-assets config for the stay-eat-host-ui SPA.
+#
+# Why this file exists: without it, `wrangler deploy` tries to auto-configure
+# the Cloudflare Vite plugin, which requires Vite 6+. Declaring the assets
+# directory explicitly skips that path entirely, so Vite 5 is fine.
+#
+# not_found_handling = "single-page-application" is the Cloudflare equivalent of
+# nginx's `try_files $uri $uri/ /index.html` — without it, client-side routes
+# like /trips or /property/12 return 404 on a hard refresh or a shared link.
+
+name = "stay-eat-host-ui"
+compatibility_date = "2026-08-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
