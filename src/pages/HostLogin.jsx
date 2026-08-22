@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Banner from '../components/Banner.jsx';
 import Icon from '../components/Icon.jsx';
+import Logo from '../components/Logo.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { ApiError } from '../lib/api.js';
 
@@ -115,7 +116,7 @@ export default function HostLogin() {
   return (
     <div className="app host-auth-page">
       <div className="host-auth-card">
-        <div className="mono" style={{ marginBottom: 10 }}>stay and eat · host</div>
+        <div style={{ marginBottom: 18 }}><Logo /></div>
         <h1 className="display host-auth-title">
           {mode === 'signup' ? 'Start hosting.' : 'Welcome back.'}
         </h1>

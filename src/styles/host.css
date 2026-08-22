@@ -326,3 +326,32 @@
 }
 .host-review-form textarea:focus { border-color: var(--c-near-black); }
 .host-review-form button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* --- Brand lockup -------------------------------------------
+   Set on .logo-wordmark rather than a parent because tokens.css has
+   `.app * { font-family: var(--f-body) }` at the same specificity --
+   this file loads later, so this wins. */
+.logo-lockup { display: inline-flex; align-items: center; gap: 9px; }
+.logo-wordmark {
+  font-family: var(--f-logo);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -.022em;
+  color: var(--c-near-black);
+  white-space: nowrap;
+}
+/* The ampersand in the mark is lighter and italic against the bold words. */
+.logo-amp { font-weight: 400; font-style: italic; padding: 0 .04em; }
+.logo-suffix {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--c-slate);
+  border: 1px solid var(--c-hairline);
+  border-radius: 999px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+

@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon.jsx';
+import Logo from './Logo.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { useConfigValue } from '../lib/ConfigContext.jsx';
 
@@ -43,7 +44,7 @@ export default function HostHeader() {
   return (
     <header className="host-header">
       <Link to="/" style={{ textDecoration: 'none', flexShrink: 0 }}>
-        <span className="host-header-brand">stay and eat · host</span>
+        <Logo />
       </Link>
 
       <nav className="host-header-nav">
