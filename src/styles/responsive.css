@@ -575,3 +575,12 @@ html, body, #root {
   .logo-lockup { gap: 7px; }
   .logo-suffix { font-size: 9.5px; padding: 3px 6px; }
 }
+
+/* --- Photo uploader on phones ------------------------------- */
+@media (max-width: 480px) {
+  /* Three across at 104px minimum leaves ~90px tiles with no room for the
+     move/remove controls underneath. */
+  .pu-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+  .pu-item-actions button { width: 24px; height: 24px; }
+  .pu-add { min-height: 44px; }
+}

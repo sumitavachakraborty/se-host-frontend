@@ -1,10 +1,12 @@
 // NewListing — "Host a place" form.
-// Multi-field: name, location, description, property type chips, price, bedrooms/beds/baths counters, photo URLs.
+// Multi-field: name, location, description, property type chips, price,
+// bedrooms/beds/baths counters, and photo uploads.
 // On submit: POST /host/listings. On success: navigate to /.
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import PhotoUploader from '../components/PhotoUploader.jsx';
 import Banner from '../components/Banner.jsx';
 import RequireHost from '../components/RequireHost.jsx';
 import { createListing, getCategories, ApiError } from '../lib/api.js';
@@ -50,7 +52,7 @@ function NewListingInner() {
     bedrooms: 1,
     beds: 1,
     baths: 1,
-    photos: [''],
+    photos: [],
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -61,25 +63,6 @@ function NewListingInner() {
 
   function setField(key, val) {
     setForm((f) => ({ ...f, [key]: val }));
-  }
-
-  function setPhoto(idx, val) {
-    setForm((f) => {
-      const photos = [...f.photos];
-      photos[idx] = val;
-      return { ...f, photos };
-    });
-  }
-
-  function addPhotoField() {
-    setForm((f) => ({ ...f, photos: [...f.photos, ''] }));
-  }
-
-  function removePhotoField(idx) {
-    setForm((f) => ({
-      ...f,
-      photos: f.photos.filter((_, i) => i !== idx),
-    }));
   }
 
   async function handleSubmit(e) {
@@ -105,7 +88,7 @@ function NewListingInner() {
         beds: form.beds,
         baths: form.baths,
         max_guests: Math.max(1, form.beds * 2),
-        photos: form.photos.map((p) => p.trim()).filter(Boolean),
+        photos: form.photos,
       };
       await createListing(payload);
       navigate('/listings');
@@ -236,53 +219,10 @@ function NewListingInner() {
             <Counter label="Bathrooms" value={form.baths} onChange={(v) => setField('baths', v)} />
           </div>
 
-          {/* Photo URLs */}
-          <div className="form-field">
-            <label>Photos (URL per line)</label>
-            <div style={{ display: 'grid', gap: 10 }}>
-              {form.photos.map((url, idx) => (
-                <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <input
-                    className="form-input"
-                    type="url"
-                    placeholder="https://images.unsplash.com/…"
-                    value={url}
-                    onChange={(e) => setPhoto(idx, e.target.value)}
-                    style={{ flex: 1 }}
-                  />
-                  {form.photos.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removePhotoField(idx)}
-                      style={{
-                        background: 'none',
-                        border: '1px solid var(--c-hairline)',
-                        borderRadius: '50%',
-                        width: 32,
-                        height: 32,
-                        display: 'grid',
-                        placeItems: 'center',
-                        cursor: 'pointer',
-                        color: 'var(--c-slate)',
-                        flexShrink: 0,
-                      }}
-                      aria-label="Remove photo"
-                    >
-                      <Icon.X size={14} />
-                    </button>
-                  )}
-                </div>
-              ))}
-              <button
-                type="button"
-                className="pill-outline"
-                onClick={addPhotoField}
-                style={{ justifySelf: 'start', display: 'flex', alignItems: 'center', gap: 8 }}
-              >
-                <Icon.Plus size={14} /> Add another photo
-              </button>
-            </div>
-          </div>
+          <PhotoUploader
+            photos={form.photos}
+            onChange={(photos) => setField('photos', photos)}
+          />
 
           {/* Divider */}
           <hr className="hr" />

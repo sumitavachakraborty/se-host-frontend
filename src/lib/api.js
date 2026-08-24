@@ -263,6 +263,48 @@ export async function getAmenities() {
   return (data.data || []).map((a) => ({ id: a.id, ...a.attributes }));
 }
 
+/**
+ * Upload an image to R2 and return its public URL.
+ *
+ * The API hands back a short-lived presigned PUT and the browser sends the
+ * bytes straight to R2, so image data never passes through Rails. The storage
+ * key is chosen server-side from the signed-in host, so `filename` only
+ * decides the extension.
+ *
+ * Works before a property exists, which is what the new-listing form needs:
+ * photos are uploaded first, then their URLs are submitted with the listing.
+ */
+export async function uploadImage(file, purpose = 'property') {
+  if (!file) throw new ApiError('Choose an image first.');
+  if (!/^image\/(jpeg|jpg|png|webp|avif)$/i.test(file.type)) {
+    throw new ApiError(`${file.name} is not a JPEG, PNG, WebP or AVIF image.`);
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new ApiError(`${file.name} is over 10 MB. Try a smaller one.`);
+  }
+
+  const { upload_url: uploadUrl, public_url: publicUrl } = await apiFetch('/uploads/presign', {
+    method: 'POST',
+    body: JSON.stringify({ filename: file.name, content_type: file.type, purpose }),
+  });
+
+  let put;
+  try {
+    put = await fetch(uploadUrl, {
+      method: 'PUT',
+      // No auth header: the signature is in the URL and an extra header
+      // would invalidate the presigned request.
+      headers: { 'Content-Type': file.type },
+      body: file,
+    });
+  } catch {
+    throw new ApiError("The upload didn't reach storage. Check your connection and try again.", { code: 'network' });
+  }
+  if (!put.ok) throw new ApiError(`Storage rejected ${file.name} (${put.status}).`);
+
+  return publicUrl;
+}
+
 export async function uploadPropertyImage(propertyId, file) {
   const token = getToken();
   const body = new FormData();
