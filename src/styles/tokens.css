@@ -106,10 +106,16 @@
 input:focus, button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 /* Subtle entry animations */
+@keyframes rise-in {
+  from { transform: translateY(8px); }
+  to   { transform: none; }
+}
 @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.fade-up { animation: fade-up .6s cubic-bezier(.2,.7,.3,1) both; }
-.fade-in { animation: fade-in .5s ease both; }
+/* Rises rather than fades. `.fade-in` is on every host page wrapper, so a
+   stalled opacity animation would blank the whole page. */
+.fade-up { animation: rise-in .5s var(--ease-out); }
+.fade-in { animation: rise-in .4s var(--ease-out); }
 
 /* Status chip (mono) */
 .status {
