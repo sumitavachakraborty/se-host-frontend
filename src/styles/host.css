@@ -394,3 +394,88 @@
   background: #fff0f0; border: 1px solid #f5c0c0; border-radius: 12px;
   color: #b30000; font-size: 12.5px; display: grid; gap: 4px;
 }
+
+/* --- Stat cards -----------------------------------------------
+   Was inline-styled, which a media query cannot reach; these need to
+   shrink when they sit two-to-a-row on a phone. */
+.stat-card {
+  padding: 22px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--c-hairline);
+  min-width: 0;
+}
+.stat-card.green { background: var(--c-pale-green); }
+.stat-card.coral { background: #fff7f4; }
+.stat-label { margin-bottom: 10px; }
+.stat-value {
+  /* Scales with the viewport instead of wrapping. `overflow-wrap: anywhere`
+     broke figures mid-number -- "₹16,4 / 00" -- which is worse than a smaller
+     number. A money value is one token and must never break. */
+  font-size: clamp(22px, 6.4vw, 38px);
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stat-sub { font-size: 13px; color: var(--c-slate); margin-top: 6px; }
+
+/* --- Earnings range selector --------------------------------- */
+.range-row {
+  display: flex; gap: 6px; margin: 0 0 16px;
+  overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+}
+.range-row::-webkit-scrollbar { display: none; }
+.range-btn {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--c-hairline); background: #fff;
+  font: 500 12.5px/1 var(--f-body); color: var(--c-slate); cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--d-press) ease, color var(--d-press) ease;
+}
+.range-btn:hover { border-color: var(--c-slate); color: var(--c-near-black); }
+.range-btn.active {
+  background: var(--c-near-black); border-color: var(--c-near-black); color: #fff;
+}
+.range-btn:active { transform: scale(0.97); }
+
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 4px;
+}
+
+/* --- Ledger toolbar + pagination ----------------------------- */
+.ledger-toolbar {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 12px;
+}
+.ledger-toolbar select {
+  padding: 9px 12px; border: 1px solid var(--c-hairline); border-radius: 10px;
+  font: 400 13px/1 var(--f-body); background: #fff; color: var(--c-near-black);
+  outline: none; cursor: pointer;
+}
+.ledger-count { font-size: 12.5px; color: var(--c-slate); margin-left: auto; }
+
+.pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 14px;
+}
+.pager-info {
+  font-family: var(--f-mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--c-slate);
+}
+.pager-btns { display: flex; gap: 8px; }
+.pager-btn {
+  min-width: 36px; height: 36px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--c-hairline); border-radius: 999px; background: #fff;
+  font: 500 13px/1 var(--f-body); color: var(--c-near-black); cursor: pointer;
+}
+.pager-btn:disabled { opacity: .4; cursor: not-allowed; }
+.pager-btn:active:not(:disabled) { transform: scale(0.96); }
+
+/* Screen-reader-only label. The ledger selects are self-evident visually but
+   need a programmatic name. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

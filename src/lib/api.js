@@ -195,8 +195,17 @@ export async function pauseListing(id) {
 
 // ── Earnings ─────────────────────────────────────────────────────────────────
 
-export async function fetchEarnings() {
-  return apiFetch('/host/earnings');
+/**
+ * Earnings for a range: 3d | 1w | 3m | 6m | 1y | 5y | all.
+ *
+ * The server buckets the chart to suit the range (days, months or years) and
+ * filters the summary, payouts and per-listing rows to the same window, so the
+ * whole page reflects one period rather than a chart over one and totals over
+ * another.
+ */
+export async function fetchEarnings(range = '6m') {
+  const qs = range ? `?range=${encodeURIComponent(range)}` : '';
+  return apiFetch(`/host/earnings${qs}`);
 }
 
 // ── Bookings ─────────────────────────────────────────────────────────────────

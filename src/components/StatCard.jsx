@@ -1,23 +1,15 @@
-// StatCard — one of the 4 analytics tiles on the Host Dashboard.
+// StatCard — one analytics tile on the Host dashboard and Earnings pages.
 // tone: 'default' | 'coral' | 'green'
-
+//
+// Class-based rather than inline-styled: the figure and captions have to shrink
+// when these sit two-to-a-row on a phone, and inline styles cannot be reached
+// by a media query.
 export default function StatCard({ label, value, sub, tone = 'default' }) {
-  const bg = tone === 'green'
-    ? 'var(--c-pale-green)'
-    : tone === 'coral'
-    ? '#fff7f4'
-    : '#fff';
-
   return (
-    <div style={{
-      padding: 22,
-      borderRadius: 18,
-      background: bg,
-      border: '1px solid var(--c-hairline)',
-    }}>
-      <div className="mono" style={{ marginBottom: 10 }}>{label}</div>
-      <div className="display" style={{ fontSize: 38, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 13, color: 'var(--c-slate)', marginTop: 6 }}>{sub}</div>
+    <div className={`stat-card${tone !== 'default' ? ` ${tone}` : ''}`}>
+      <div className="mono stat-label">{label}</div>
+      <div className="display stat-value">{value}</div>
+      {sub && <div className="stat-sub">{sub}</div>}
     </div>
   );
 }
